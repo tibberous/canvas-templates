@@ -1,0 +1,8 @@
+# Nothing large to ignore - this repo is intentionally just PNGs + README + script.
+# Standard hygiene only.
+.claude/
+CLAUDE.md
+*.tmp
+*.bak
+Thumbs.db
+desktop.ini
