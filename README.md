@@ -14,7 +14,7 @@ Guide overlay legend: magenta lines = center cross. Cyan rectangle = safe zone
 
 Regenerate everything with: `bash gen-templates.sh`
 
-## Spec sheet (verified 2026-06-10)
+## Spec sheet (verified 2026-06-10; app-icon set added 2026-06-10)
 
 | Asset | Platform | Dimensions (WxH) | Aspect | Safe zone | Notes | Source |
 |---|---|---|---|---|---|---|
@@ -41,28 +41,110 @@ Regenerate everything with: `bash gen-templates.sh`
 | Video | TikTok | 1080x1920 | 9:16 | ~1080x1420 | right + bottom carry UI (caption/buttons); keep content center | https://postfa.st/sizes/tiktok/video |
 | Pin | Pinterest | 1000x1500 | 2:3 | ~920x1420 | vertical; best-performing ratio; max 20MB | https://postfa.st/sizes/pinterest/pin |
 | Header image | Email (HTML) | 600x200 | 3:1 | ~560x160 | 600px width = email industry standard; height 150-200px; keep <200KB | https://tabular.email/blog/email-template-size-width-and-height |
+| Apple touch icon | iOS home screen | 180x180 (+120/152/167) | 1:1 | ~90% | OPAQUE, no alpha, no rounded corners (iOS masks). 120=@2x, 152=iPad, 167=iPad Pro | https://www.iconikai.com/blog/ios-app-icon-size-guidelines-guide |
+| App Store icon | iOS App Store | 1024x1024 | 1:1 | full | Flat, opaque, no alpha/rounded corners; also the Xcode-15 layered source | https://www.iconikai.com/blog/app-icon-size-chart-2026 |
+| Launch screen | iOS | 1170x2532 / 1284x2778 / 1290x2796 | ~9:19.5 | center logo | Representative iPhone @3x sizes (12-15 / Plus / Pro Max) | https://developer.apple.com/documentation/xcode/specifying-your-apps-launch-screen |
+| Launcher icon | Android | 48/72/96/144/192 | 1:1 | ~80% | mdpi..xxxhdpi raster set; manifest 'any' uses 192 + 512 | https://www.tekeye.uk/android/android-icon-size |
+| PWA icon | PWA manifest | 192 & 512 | 1:1 | inner 80% | manifest minimum pair; purpose:"any" (separate maskable file) | https://imagcon.app/pwa-icon-sizes |
+| Adaptive icon | Android | 432x432 | 1:1 | 264px center CIRCLE | 108dp source @4px/dp; visible 72dp(288), safe 66dp(264); outer 18dp masked | https://web.dev/articles/maskable-icon |
+| Maskable icon | PWA / Android | 512x512 | 1:1 | inner 410 box + 40%r circle | purpose:"maskable"; bg must be full-bleed; never combine "any maskable" | https://web.dev/articles/maskable-icon |
+| Play Store icon | Google Play | 512x512 | 1:1 | ~90% | 32-bit PNG; Google applies own mask/shadow | https://median.co/blog/google-play-store-app-icon-design-best-practices-guidelines |
+| Feature graphic | Google Play | 1024x500 | ~2:1 | ~880x380 | MANDATORY listing banner; 24-bit PNG/JPG, NO alpha | https://www.applaunchflow.com/blog/play-store-feature-graphic-size-guide |
+| Tile (square) | Windows (legacy) | 70/150/310 + wide 310x150 | 1:1 / 2:1 | ~90% | mstile / browserconfig.xml; Win8.1/IE11 era, deprecated but still requested | https://realfavicongenerator.net/faq |
+| Pinned-tab master | Safari | 512x512 | 1:1 | inner 80% | REAL asset is a MONOCHROME SVG; this PNG only drafts the silhouette | https://realfavicongenerator.net/faq |
+| Podcast cover | Apple/Spotify/YT Music | 3000x3000 | 1:1 | ~90% | min 1400; Apple <512KB -> export JPEG 80-90%, no transparency | https://moda.app/resources/sizes/spotify-podcast-cover |
+| Highlight cover | Instagram | 1080x1080 | 1:1 | ~620px center CIRCLE | only the center circle shows in the highlight ring | https://buffer.com/resources/instagram-image-size/ |
+| Virtual background | Zoom / Teams | 1920x1080 | 16:9 | ~1740x940 | you cover center-frame; keep branding off-center | https://mediasizes.com/zoom-image-size/ |
+| Offline / video banner | Twitch | 1920x1080 | 16:9 | ~1740x940 | shown when offline; DISTINCT from 1200x480 profile banner | https://snappa.com/blog/twitch-offline-banner-size/ |
 
-## Favicon derived set (from favicon-master_512x512.png)
-Export these from the 512x512 master:
+## App icons & favicons
 
-| Size | Purpose |
+This is the big section. Blank canvases for every size are included
+(`favicon_<N>x<N>.png`, `apple-touch-icon_<N>x<N>.png`, `android-launcher_<N>x<N>.png`,
+`mstile_*`, plus the maskable/adaptive/PWA/Play/App-Store icons). Tiny icons
+(<=96px) ship as blank-only (no `_guides` copy - too small to be useful).
+
+### Full favicon + app-icon set
+
+| File / size | Purpose |
 |---|---|
-| 16x16 | Browser tab / bookmark (in favicon.ico) |
-| 32x32 | Browser tab high-DPI / taskbar (in favicon.ico) |
-| 48x48 | Windows site icon (in favicon.ico) |
-| 180x180 | Apple touch icon (iOS home screen) |
-| 192x192 | Android / PWA manifest |
-| 512x512 | PWA manifest / splash (this master) |
+| favicon_16x16 | Browser tab / bookmark (goes into favicon.ico) |
+| favicon_32x32 | Tab high-DPI / taskbar (into favicon.ico) |
+| favicon_48x48 | Windows site icon (into favicon.ico) |
+| favicon_64x64, _96x96 | Extra raster sizes some platforms request |
+| favicon_128x128, _256x256 | High-DPI tab / app contexts |
+| favicon-master_512x512 | Master to derive everything below |
+| apple-touch-icon_180x180 | iOS home screen (@3x) - primary |
+| apple-touch-icon_120/152/167 | iPhone @2x, iPad, iPad Pro |
+| ios-appstore-icon_1024x1024 | App Store + Xcode-15 layered source |
+| ios-splash_1170x2532/1284x2778/1290x2796 | iPhone launch screens (representative) |
+| android-launcher_48/72/96/144/192 | mdpi..xxxhdpi launcher raster |
+| pwa-icon_512x512 | PWA manifest purpose:"any" |
+| android-adaptive_432x432 | Adaptive icon source (264px safe circle) |
+| maskable-icon_512x512 | PWA manifest purpose:"maskable" (80% safe) |
+| play-store-icon_512x512 | Google Play listing icon |
+| play-feature-graphic_1024x500 | Google Play feature banner (mandatory) |
+| mstile_70/150/310 + mstile-wide_310x150 | Windows tiles (legacy) |
+| safari-pinned-tab-master_512x512 | Draft only - real asset is a monochrome SVG |
 
-Quick derive with ImageMagick:
+### Derive the raster set from the 512 master (ImageMagick 7)
 ```
 magick favicon-master_512x512.png -resize 16x16   favicon-16.png
 magick favicon-master_512x512.png -resize 32x32   favicon-32.png
 magick favicon-master_512x512.png -resize 48x48   favicon-48.png
+magick favicon-master_512x512.png -resize 64x64   favicon-64.png
+magick favicon-master_512x512.png -resize 96x96   favicon-96.png
 magick favicon-master_512x512.png -resize 180x180 apple-touch-icon.png
 magick favicon-master_512x512.png -resize 192x192 icon-192.png
+magick favicon-master_512x512.png -resize 512x512 icon-512.png
+# multi-res favicon.ico (16/32/48 packed in one file):
 magick favicon-16.png favicon-32.png favicon-48.png favicon.ico
+# apple-touch-icon MUST be opaque (no alpha) - flatten onto a bg:
+magick apple-touch-icon.png -background white -alpha remove -alpha off apple-touch-icon.png
 ```
+
+### `<head>` link snippet (drop-in)
+```html
+<!-- Favicons -->
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+
+<!-- Apple -->
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
+
+<!-- PWA manifest (icons + maskable declared inside) -->
+<link rel="manifest" href="/site.webmanifest">
+
+<!-- Windows tiles (legacy) -->
+<meta name="msapplication-TileColor" content="#2b5797">
+<meta name="msapplication-config" content="/browserconfig.xml">
+
+<meta name="theme-color" content="#ffffff">
+```
+
+manifest.json icons block (note `any` and `maskable` are SEPARATE files):
+```json
+"icons": [
+  { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+]
+```
+
+### Safari pinned tab
+The real Safari pinned-tab asset is a **monochrome SVG** (a single solid color,
+Safari recolors it). We do NOT ship a fake colored SVG. Use
+`safari-pinned-tab-master_512x512.png` only to draft the silhouette, then export
+a 1-color SVG by hand (or via your icon tool).
+
+### Instagram has NO profile banner
+Instagram profiles do not have a cover/banner image (unlike X, Facebook,
+LinkedIn, YouTube, Twitch). So there is intentionally no Instagram banner
+template here. The Instagram canvases provided are: square post, portrait post,
+story/reel, and **highlight cover** (1080x1080, only the center ~620px circle
+shows in the highlight ring).
 
 ## Dimensions where 2026 spec differs from common assumption
 - **X in-stream image**: prompt asked for ~1600x900; the figure X help/guides most
@@ -76,7 +158,26 @@ magick favicon-16.png favicon-32.png favicon-48.png favicon.ico
   1920x1080 - do not confuse the two.
 - **Facebook cover**: 820x312 desktop but mobile renders 640x360 and crops the
   sides, so the true cross-device safe zone is the central 640x312.
+- **Android adaptive icon**: the source is a 432x432 (108dp) canvas but only the
+  inner 72dp (288px) is ever visible and the true safe zone is just the central
+  66dp (264px) CIRCLE - the launcher can mask it to circle/squircle/rounded
+  square/teardrop. The outer 18dp on every side WILL be cropped on some devices.
+- **Maskable vs "any" icons**: you must ship SEPARATE files. Declaring
+  `purpose: "any maskable"` on one file forces the padded maskable art to be used
+  as the standard icon, where it looks too small. Keep two files.
+- **Apple icons must be opaque**: no alpha channel, no manual rounded corners -
+  iOS applies its own superellipse mask. A transparent apple-touch-icon renders
+  with a black background on the home screen.
+- **Windows tiles are legacy**: 70/150/310/310x150 mstile + browserconfig.xml are
+  Windows 8.1 / IE11 era (unsupported since Jan 2023). Included because audits and
+  generators still request them, but they are optional for new sites.
+- **Podcast cover file-size trap**: 3000x3000 is the universal spec, but Apple
+  caps the file at 512KB - a PNG at that resolution blows past it, so export JPEG
+  at 80-90% quality.
 
 ## Inventory
-23 asset types x 2 files (blank + guides) = 46 PNGs, plus this README and the
-generator script.
+102 PNGs total: 45 `_guides.png` reference overlays + 57 blank canvases (the 12
+tiny app icons <=96px are blank-only). Covers ~57 distinct asset sizes across
+social cards, banners, favicons, app icons (iOS/Android/PWA/Windows/Play), splash
+screens, podcast, email, and virtual-background canvases. Plus this README and
+`gen-templates.sh`. Regenerate everything with `bash gen-templates.sh`.
